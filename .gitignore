@@ -1,0 +1,21 @@
+build/
+*.obj
+*.lib
+*.pdb
+*.ilk
+*.exp
+*.user
+.vs/
+CMakeSettings.json
+out/
+config.cfg
+.hidden_windows
+
+# Claude Code
+.claude/
+CLAUDE.md
+
+# bkit
+docs/.bkit-memory.json
+docs/.pdca-snapshots/
+docs/.pdca-status.json
