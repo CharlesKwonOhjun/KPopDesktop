@@ -1,0 +1,18 @@
+KPopDesktop - What's New
+========================
+
+v1.1 (2026-03-16)
+- Added minimize button (yellow circle, macOS traffic-light style)
+
+v1.0 (2026-03-11)
+- Per-monitor virtual desktops via SW_HIDE/SW_SHOW
+- Adjustable desktop count (2-9) with stepper control
+- Direct desktop jump via numbered buttons
+- Global hotkeys: Ctrl+Alt+Left/Right
+- On-screen display with fade-out animation
+- Apple-inspired dark UI with custom GDI painting
+- Always-on-top (PIN) toggle
+- Monitor selection overlay
+- Crash recovery with .hidden_windows persistence
+- Force recovery mode (--recover flag)
+- Persistent configuration (config.cfg)
