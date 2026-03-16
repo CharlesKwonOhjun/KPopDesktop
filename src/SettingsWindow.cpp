@@ -22,7 +22,7 @@ static constexpr COLORREF CLR_GREEN      = RGB(48, 209, 88);
 
 static int s_currentDesktop = 0;
 static int s_totalDesktops = 3;
-static int s_hoverBtn = -1;  // -1=none, 0=close, 1=selectMon, 2=minus, 3=plus, 4=quit, 5=pin, 10-18=desktop1-9
+static int s_hoverBtn = -1;  // -1=none, 0=close, 1=selectMon, 2=minus, 3=plus, 4=quit, 5=pin, 6=minimize, 10-18=desktop1-9
 static bool s_pinned = true; // Always-on-top (default ON)
 
 static HBRUSH s_bgBrush  = nullptr;
@@ -68,8 +68,9 @@ static void FillRR(HDC hdc, RECT rc, int r, COLORREF fill, COLORREF border)
 
 // ── Layout ──
 static const int W_TOTAL = 460, H_TOTAL = 510;
-static RECT GetCloseRect()  { return { 16, 16, 30, 30 }; }
-static RECT GetPinRect()    { return { W_TOTAL - 56, 12, W_TOTAL - 16, 34 }; }
+static RECT GetCloseRect()    { return { 16, 16, 30, 30 }; }
+static RECT GetMinimizeRect() { return { 36, 16, 50, 30 }; }
+static RECT GetPinRect()      { return { W_TOTAL - 56, 12, W_TOTAL - 16, 34 }; }
 static RECT GetSelectRect() { return { 32, 352, W_TOTAL - 32, 402 }; }
 static RECT GetQuitRect()   { return { 32, 414, W_TOTAL - 32, 456 }; }
 // stepper: bottom-right of the card
@@ -92,8 +93,9 @@ static int HitTest(int x, int y)
 {
     POINT pt = { x, y };
     RECT r;
-    r = GetCloseRect();  if (PtInRect(&r, pt)) return 0;
-    r = GetSelectRect(); if (PtInRect(&r, pt)) return 1;
+    r = GetCloseRect();    if (PtInRect(&r, pt)) return 0;
+    r = GetMinimizeRect(); if (PtInRect(&r, pt)) return 6;
+    r = GetSelectRect();   if (PtInRect(&r, pt)) return 1;
     r = GetMinusRect();  if (PtInRect(&r, pt)) return 2;
     r = GetPlusRect();   if (PtInRect(&r, pt)) return 3;
     r = GetQuitRect();   if (PtInRect(&r, pt)) return 4;
@@ -135,7 +137,7 @@ HWND SettingsWindow::Create(HINSTANCE hInst, AppConfig& config,
 
     HWND hwnd = CreateWindowExW(
         WS_EX_TOPMOST, CLASS_NAME, L"KPopDesktop",
-        WS_POPUP | WS_VISIBLE,
+        WS_POPUP | WS_VISIBLE | WS_MINIMIZEBOX,
         sx, sy, W_TOTAL, H_TOTAL,
         nullptr, nullptr, hInst, nullptr);
 
@@ -199,6 +201,23 @@ LRESULT CALLBACK SettingsWindow::WndProc(HWND hwnd, UINT msg,
                 HFONT of = (HFONT)SelectObject(m, s_smallFont);
                 RECT xr = { 16, 14, 30, 30 };
                 DrawTextW(m, L"\u00d7", -1, &xr, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+                SelectObject(m, of);
+            }
+        }
+
+        // ── Minimize button (yellow) ──
+        {
+            COLORREF cc = (s_hoverBtn == 6) ? RGB(255, 214, 10) : RGB(255, 204, 0);
+            HBRUSH br = CreateSolidBrush(cc);
+            SelectObject(m, br);
+            SelectObject(m, GetStockObject(NULL_PEN));
+            Ellipse(m, 36, 16, 50, 30);
+            DeleteObject(br);
+            if (s_hoverBtn == 6) {
+                SetTextColor(m, RGB(80, 60, 0));
+                HFONT of = (HFONT)SelectObject(m, s_smallFont);
+                RECT mr = { 36, 14, 50, 30 };
+                DrawTextW(m, L"\u2013", -1, &mr, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
                 SelectObject(m, of);
             }
         }
@@ -476,6 +495,9 @@ LRESULT CALLBACK SettingsWindow::WndProc(HWND hwnd, UINT msg,
             return 0;
         case 4: // quit
             DestroyWindow(hwnd);
+            return 0;
+        case 6: // minimize
+            ShowWindow(hwnd, SW_MINIMIZE);
             return 0;
         case 5: // pin toggle
             s_pinned = !s_pinned;
